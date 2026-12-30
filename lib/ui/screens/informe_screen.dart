@@ -9,6 +9,7 @@ import '../../providers/providers.dart';
 import '../../services/services.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animaciones.dart';
+import '../widgets/margen_sistema.dart';
 
 /// Informe del cumplimiento para el médico: resumen en pantalla y PDF para
 /// compartir (WhatsApp, correo, Drive…) o imprimir.
@@ -104,7 +105,8 @@ class _InformeScreenState extends ConsumerState<InformeScreen> {
         builder: (context, snapshot) {
           final datos = snapshot.data;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+            padding: margenConBarraSistema(
+                context, const EdgeInsets.fromLTRB(16, 0, 16, 32)),
             children: [
               if (perfiles.length > 1) ...[
                 _Chips(children: [

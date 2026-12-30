@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../providers/providers.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animaciones.dart';
+import '../widgets/margen_sistema.dart';
 
 /// Cuenta y copia en la nube: entrar con Google o correo, estado de la
 /// sincronización, cerrar sesión y borrar la cuenta
@@ -131,7 +132,8 @@ class _CuentaScreenState extends ConsumerState<CuentaScreen> {
     final theme = Theme.of(context);
     final puede = nube.consentimiento && !_ocupado;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: margenConBarraSistema(
+          context, const EdgeInsets.fromLTRB(16, 8, 16, 32)),
       children: [
         _cabecera(),
         const SizedBox(height: 16),
@@ -313,7 +315,8 @@ class _CuentaScreenState extends ConsumerState<CuentaScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: margenConBarraSistema(
+          context, const EdgeInsets.fromLTRB(16, 8, 16, 32)),
       children: [
         Card(
           margin: EdgeInsets.zero,

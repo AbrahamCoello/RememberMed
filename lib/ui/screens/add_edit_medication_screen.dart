@@ -9,6 +9,7 @@ import '../../models/models.dart';
 import '../../providers/providers.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animaciones.dart';
+import '../widgets/margen_sistema.dart';
 
 /// Pantalla para agregar o editar un medicamento
 class AddEditMedicationScreen extends ConsumerStatefulWidget {
@@ -143,7 +144,8 @@ class _AddEditMedicationScreenState
           : Form(
               key: _formKey,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding:
+                    margenConBarraSistema(context, const EdgeInsets.all(16)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

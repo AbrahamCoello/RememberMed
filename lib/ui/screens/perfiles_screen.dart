@@ -8,6 +8,7 @@ import '../../services/services.dart';
 import '../../providers/providers.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animaciones.dart';
+import '../widgets/margen_sistema.dart';
 import '../widgets/perfiles.dart';
 
 /// Personas cuyos medicamentos lleva el usuario (modo cuidador)
@@ -38,7 +39,8 @@ class PerfilesScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+        padding: margenConBarraSistema(
+            context, const EdgeInsets.fromLTRB(16, 8, 16, 96)),
         children: [
           Container(
             padding: const EdgeInsets.all(16),

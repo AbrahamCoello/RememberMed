@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/providers.dart';
 import '../../services/services.dart';
 import '../theme/app_colors.dart';
+import '../widgets/margen_sistema.dart';
 
 /// Pantalla que revisa y corrige lo que el teléfono necesita para que los
 /// avisos de las dosis lleguen solos, a su hora, aunque la app esté cerrada
@@ -83,7 +84,7 @@ class _NotificationSetupScreenState
           final n = estado.notificaciones;
           final d = estado.dispositivo;
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: margenConBarraSistema(context, const EdgeInsets.all(16)),
             children: [
               Text(
                 'Los avisos de cada dosis se programan solos al guardar un '
