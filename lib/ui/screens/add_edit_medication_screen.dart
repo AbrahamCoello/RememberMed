@@ -9,6 +9,7 @@ import '../../models/models.dart';
 import '../../providers/providers.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animaciones.dart';
+import '../widgets/letra_grande.dart';
 import '../widgets/margen_sistema.dart';
 
 /// Pantalla para agregar o editar un medicamento
@@ -174,10 +175,7 @@ class _AddEditMedicationScreenState
                         _buildSelectorFrecuencia(),
                         const SizedBox(height: 16),
                         // Al cambiar el tipo, las opciones cambian con un fundido
-                        AnimatedSize(
-                          duration: duracionAnimacion(
-                              context, const Duration(milliseconds: 250)),
-                          curve: Curves.easeOutCubic,
+                        TamanoAnimado(
                           alignment: Alignment.topCenter,
                           child: AnimatedSwitcher(
                             duration: duracionAnimacion(
@@ -218,9 +216,8 @@ class _AddEditMedicationScreenState
                     // Botón guardar
                     Rebote(
                       escala: 0.96,
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: 56,
+                      child: BotonAncho(
+                        alto: 56,
                         child: FilledButton.icon(
                           onPressed: _guardar,
                           icon: const Icon(Icons.check_rounded),
@@ -274,10 +271,12 @@ class _AddEditMedicationScreenState
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text(
-                  titulo,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                Expanded(
+                  child: Text(
+                    titulo,
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             ),
@@ -318,7 +317,7 @@ class _AddEditMedicationScreenState
               for (final p in perfiles)
                 ChoiceChip(
                   showCheckmark: false,
-                  avatar: Text(p.emoji),
+                  avatar: EmojiIcono(p.emoji),
                   label: Text(
                     p.esPrincipal && p.nombre != 'Yo'
                         ? '${p.nombre} (tú)'
@@ -338,7 +337,7 @@ class _AddEditMedicationScreenState
     return TextFormField(
       controller: _nombreController,
       decoration: const InputDecoration(
-        labelText: 'Nombre del medicamento',
+        labelText: 'Nombre',
         hintText: 'Ej: Ibuprofeno',
         prefixIcon: Icon(Icons.medication),
       ),
@@ -357,7 +356,7 @@ class _AddEditMedicationScreenState
       controller: _dosisController,
       decoration: const InputDecoration(
         labelText: 'Dosis',
-        hintText: 'Ej: 500mg, 10ml, 2 tabletas',
+        hintText: 'Ej: 500 mg',
         prefixIcon: Icon(Icons.science),
       ),
       validator: (value) {
@@ -521,6 +520,14 @@ class _AddEditMedicationScreenState
     );
   }
 
+  /// Texto de una lista desplegable. El campo solo le da el alto de la letra,
+  /// sin interlineado, y con letra grande le cortaba la parte de abajo.
+  Widget _textoLista(String texto) => TextoAjustado(
+        texto,
+        alinear: Alignment.centerLeft,
+        style: const TextStyle(height: 1.15),
+      );
+
   Widget _buildSelectorFrecuencia() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -539,10 +546,7 @@ class _AddEditMedicationScreenState
           items: FrecuenciaTipo.values.map((tipo) {
             return DropdownMenuItem(
               value: tipo,
-              child: Text(
-                _getNombreFrecuencia(tipo),
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: _textoLista(_getNombreFrecuencia(tipo)),
             );
           }).toList(),
           onChanged: (value) {
@@ -634,59 +638,55 @@ class _AddEditMedicationScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        FilaOColumna(
+          espacio: 16,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Cada cuántas horas',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<int>(
-                    value: _intervaloHoras,
-                    items: [4, 6, 8, 12, 24].map((h) {
-                      return DropdownMenuItem(
-                        value: h,
-                        child: Text('$h horas'),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() => _intervaloHoras = value);
-                      }
-                    },
-                  ),
-                ],
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Cada cuántas horas',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<int>(
+                  value: _intervaloHoras,
+                  items: [4, 6, 8, 12, 24].map((h) {
+                    return DropdownMenuItem(
+                      value: h,
+                      child: _textoLista('$h horas'),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _intervaloHoras = value);
+                    }
+                  },
+                ),
+              ],
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Hora de inicio',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  InkWell(
-                    onTap: () => _seleccionarHoraInicio(),
-                    child: InputDecorator(
-                      decoration: const InputDecoration(),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(_horaInicio),
-                          const Icon(Icons.access_time),
-                        ],
-                      ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Hora de inicio',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 8),
+                InkWell(
+                  onTap: () => _seleccionarHoraInicio(),
+                  child: InputDecorator(
+                    decoration: const InputDecoration(),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(_horaInicio),
+                        const Icon(Icons.access_time),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),
@@ -698,40 +698,36 @@ class _AddEditMedicationScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        FilaOColumna(
+          espacio: 16,
           children: [
-            Expanded(
-              child: TextFormField(
-                initialValue: _diasTomaSi.toString(),
-                decoration: const InputDecoration(
-                  labelText: 'Días tomando',
-                  suffixText: 'días',
-                ),
-                keyboardType: TextInputType.number,
-                onChanged: (value) {
-                  final parsed = int.tryParse(value);
-                  if (parsed != null && parsed > 0) {
-                    _diasTomaSi = parsed;
-                  }
-                },
+            TextFormField(
+              initialValue: _diasTomaSi.toString(),
+              decoration: const InputDecoration(
+                labelText: 'Días tomando',
+                suffixText: 'días',
               ),
+              keyboardType: TextInputType.number,
+              onChanged: (value) {
+                final parsed = int.tryParse(value);
+                if (parsed != null && parsed > 0) {
+                  _diasTomaSi = parsed;
+                }
+              },
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: TextFormField(
-                initialValue: _diasTomaNo.toString(),
-                decoration: const InputDecoration(
-                  labelText: 'Días sin tomar',
-                  suffixText: 'días',
-                ),
-                keyboardType: TextInputType.number,
-                onChanged: (value) {
-                  final parsed = int.tryParse(value);
-                  if (parsed != null && parsed > 0) {
-                    _diasTomaNo = parsed;
-                  }
-                },
+            TextFormField(
+              initialValue: _diasTomaNo.toString(),
+              decoration: const InputDecoration(
+                labelText: 'Días sin tomar',
+                suffixText: 'días',
               ),
+              keyboardType: TextInputType.number,
+              onChanged: (value) {
+                final parsed = int.tryParse(value);
+                if (parsed != null && parsed > 0) {
+                  _diasTomaNo = parsed;
+                }
+              },
             ),
           ],
         ),
@@ -775,9 +771,11 @@ class _AddEditMedicationScreenState
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Horarios',
-              style: Theme.of(context).textTheme.bodyMedium,
+            Flexible(
+              child: Text(
+                'Horarios',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             ),
             TextButton.icon(
               onPressed: _agregarHorario,
@@ -904,30 +902,26 @@ class _AddEditMedicationScreenState
   Widget _buildControlStock() {
     return Column(
       children: [
-        Row(
+        FilaOColumna(
+          espacio: 16,
           children: [
-            Expanded(
-              child: TextFormField(
-                controller: _stockActualController,
-                decoration: const InputDecoration(
-                  labelText: 'Cantidad actual',
-                  prefixIcon: Icon(Icons.inventory_2),
-                  suffixText: 'uds.',
-                ),
-                keyboardType: TextInputType.number,
+            TextFormField(
+              controller: _stockActualController,
+              decoration: const InputDecoration(
+                labelText: 'Cantidad',
+                prefixIcon: Icon(Icons.inventory_2),
+                suffixText: 'uds.',
               ),
+              keyboardType: TextInputType.number,
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: TextFormField(
-                controller: _stockMinimoController,
-                decoration: const InputDecoration(
-                  labelText: 'Stock mínimo',
-                  prefixIcon: Icon(Icons.warning_amber),
-                  suffixText: 'uds.',
-                ),
-                keyboardType: TextInputType.number,
+            TextFormField(
+              controller: _stockMinimoController,
+              decoration: const InputDecoration(
+                labelText: 'Mínimo',
+                prefixIcon: Icon(Icons.warning_amber),
+                suffixText: 'uds.',
               ),
+              keyboardType: TextInputType.number,
             ),
           ],
         ),
@@ -949,33 +943,43 @@ class _AddEditMedicationScreenState
           onChanged: (value) =>
               setState(() => _recordatorioReabastecerHabilitado = value),
         ),
-        AnimatedSize(
-          duration:
-              duracionAnimacion(context, const Duration(milliseconds: 250)),
-          curve: Curves.easeOutCubic,
+        TamanoAnimado(
           child: !_recordatorioReabastecerHabilitado
               ? const SizedBox(width: double.infinity)
               : Padding(
                   padding: EdgeInsets.zero,
-                  child: Row(
-                    children: [
-                      const Text('Días de anticipación: '),
-                      Expanded(
-                        child: Slider(
-                          value: _diasAnticipacionReabastecer.toDouble(),
-                          min: 1,
-                          max: 14,
-                          divisions: 13,
-                          label: '$_diasAnticipacionReabastecer días',
-                          onChanged: (value) => setState(() =>
-                              _diasAnticipacionReabastecer = value.round()),
-                        ),
-                      ),
-                      Text('$_diasAnticipacionReabastecer'),
-                    ],
-                  ),
+                  child: _buildDiasAnticipacion(),
                 ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildDiasAnticipacion() {
+    final barra = Slider(
+      value: _diasAnticipacionReabastecer.toDouble(),
+      min: 1,
+      max: 14,
+      divisions: 13,
+      label: '$_diasAnticipacionReabastecer días',
+      onChanged: (value) =>
+          setState(() => _diasAnticipacionReabastecer = value.round()),
+    );
+    // Con letra grande el texto no dejaría sitio a la barra
+    if (letraGrande(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Días de anticipación: $_diasAnticipacionReabastecer'),
+          barra,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        const Text('Días de anticipación: '),
+        Expanded(child: barra),
+        Text('$_diasAnticipacionReabastecer'),
       ],
     );
   }
@@ -985,7 +989,7 @@ class _AddEditMedicationScreenState
       controller: _notasController,
       decoration: const InputDecoration(
         labelText: 'Notas',
-        hintText: 'Ej: Tomar con comida, No conducir después de tomar',
+        hintText: 'Ej: Tomar con comida',
         prefixIcon: Icon(Icons.notes),
         alignLabelWithHint: true,
       ),

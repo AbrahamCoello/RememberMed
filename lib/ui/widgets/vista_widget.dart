@@ -9,7 +9,9 @@ class VistaWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const blanco = TextStyle(color: Colors.white);
-    return Container(
+    // Es un dibujo del widget: no crece con la letra del teléfono
+    return MediaQuery.withNoTextScaling(
+        child: Container(
       width: 280,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -74,6 +76,6 @@ class VistaWidget extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

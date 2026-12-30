@@ -7,6 +7,7 @@ import '../../models/models.dart';
 import '../../providers/providers.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animaciones.dart';
+import '../widgets/letra_grande.dart';
 import '../widgets/perfiles.dart';
 import 'package:go_router/go_router.dart';
 
@@ -39,7 +40,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_titulo()),
+        title: TextoAjustado(_titulo()),
         actions: [
           IconButton(
             tooltip: 'Informe para el médico',
@@ -156,6 +157,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
           children: [
             Text(
               'Adherencia del mes',
+              textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: Colors.white.withAlpha(230),
                   ),
@@ -191,16 +193,20 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildRachaItem(
-                  'Racha actual',
-                  stats.rachaActual,
-                  Icons.local_fire_department_rounded,
-                  animarIcono: stats.rachaActual > 0,
+                Expanded(
+                  child: _buildRachaItem(
+                    'Racha actual',
+                    stats.rachaActual,
+                    Icons.local_fire_department_rounded,
+                    animarIcono: stats.rachaActual > 0,
+                  ),
                 ),
-                _buildRachaItem(
-                  'Mejor racha',
-                  stats.mejorRacha,
-                  Icons.emoji_events_rounded,
+                Expanded(
+                  child: _buildRachaItem(
+                    'Mejor racha',
+                    stats.mejorRacha,
+                    Icons.emoji_events_rounded,
+                  ),
                 ),
               ],
             ),
@@ -232,11 +238,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                 fontWeight: FontWeight.bold,
               ),
         ),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.white.withAlpha(204),
-              ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: TextoAjustado(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Colors.white.withAlpha(204),
+                ),
+          ),
         ),
       ],
     );
@@ -324,9 +333,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                 color: colorTexto,
               ),
         ),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: TextoAjustado(
+            label,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ),
       ],
     );
@@ -352,19 +364,21 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
                 },
                 icon: const Icon(Icons.chevron_left),
               ),
-              AnimatedSwitcher(
-                duration: duracionAnimacion(
-                    context, const Duration(milliseconds: 250)),
-                transitionBuilder: (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: ScaleTransition(scale: animation, child: child),
-                ),
-                child: Text(
-                  DateFormat('MMMM yyyy', 'es_ES').format(_selectedMonth),
-                  key: ValueKey(_selectedMonth),
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: duracionAnimacion(
+                      context, const Duration(milliseconds: 250)),
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(scale: animation, child: child),
+                  ),
+                  child: TextoAjustado(
+                    DateFormat('MMMM yyyy', 'es_ES').format(_selectedMonth),
+                    key: ValueKey(_selectedMonth),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
                 ),
               ),
               IconButton(
@@ -390,8 +404,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
         // Leyenda
         Padding(
           padding: const EdgeInsets.all(16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 16,
+            runSpacing: 6,
             children: [
               _buildLeyendaItem('100%', AppColors.tomada),
               _buildLeyendaItem('50-99%', AppColors.pospuesta),
@@ -447,7 +463,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen>
             children: diasSemana
                 .map((dia) => Expanded(
                       child: Center(
-                        child: Text(
+                        child: TextoAjustado(
                           dia,
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.bold,

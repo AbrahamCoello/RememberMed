@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../providers/providers.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animaciones.dart';
+import '../widgets/letra_grande.dart';
 import '../widgets/margen_sistema.dart';
 
 /// Cuenta y copia en la nube: entrar con Google o correo, estado de la
@@ -152,8 +153,8 @@ class _CuentaScreenState extends ConsumerState<CuentaScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        SizedBox(
-          height: 54,
+        BotonAncho(
+          alto: 54,
           child: Rebote(
             child: FilledButton.icon(
               onPressed: puede
@@ -161,24 +162,23 @@ class _CuentaScreenState extends ConsumerState<CuentaScreen> {
                       exito: '¡Listo! Tus datos se guardan en la nube')
                   : null,
               icon: const Icon(Icons.account_circle_rounded),
-              label: const Text('Continuar con Google'),
+              label: const Text('Continuar con Google',
+                  textAlign: TextAlign.center),
             ),
           ),
         ),
         const SizedBox(height: 10),
-        SizedBox(
-          height: 50,
+        BotonAncho(
+          alto: 50,
           child: OutlinedButton.icon(
             onPressed:
                 puede ? () => setState(() => _conCorreo = !_conCorreo) : null,
             icon: const Icon(Icons.mail_outline_rounded),
-            label: const Text('Usar correo y contraseña'),
+            label: const Text('Usar correo y contraseña',
+                textAlign: TextAlign.center),
           ),
         ),
-        AnimatedSize(
-          duration:
-              duracionAnimacion(context, const Duration(milliseconds: 250)),
-          curve: Curves.easeOutCubic,
+        TamanoAnimado(
           child: !_conCorreo || !nube.consentimiento
               ? const SizedBox(width: double.infinity)
               : Padding(
@@ -201,7 +201,9 @@ class _CuentaScreenState extends ConsumerState<CuentaScreen> {
                         obscureText: !_verClave,
                         autofillHints: const [AutofillHints.password],
                         decoration: InputDecoration(
-                          labelText: 'Contraseña (mínimo 6)',
+                          labelText: 'Contraseña',
+                          helperText: 'Mínimo 6 caracteres',
+                          helperMaxLines: 2,
                           prefixIcon: const Icon(Icons.lock_outline_rounded),
                           suffixIcon: IconButton(
                             tooltip: _verClave ? 'Ocultar' : 'Mostrar',
@@ -214,32 +216,27 @@ class _CuentaScreenState extends ConsumerState<CuentaScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Row(
+                      FilaOColumna(
                         children: [
-                          Expanded(
-                            child: FilledButton(
-                              onPressed: _ocupado
-                                  ? null
-                                  : () => _hacer(
-                                        _conCredenciales(_nube.entrarConCorreo),
-                                        exito:
-                                            '¡Listo! Tus datos se guardan en la nube',
-                                      ),
-                              child: const Text('Entrar'),
-                            ),
+                          FilledButton(
+                            onPressed: _ocupado
+                                ? null
+                                : () => _hacer(
+                                      _conCredenciales(_nube.entrarConCorreo),
+                                      exito:
+                                          '¡Listo! Tus datos se guardan en la nube',
+                                    ),
+                            child: const Text('Entrar'),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: _ocupado
-                                  ? null
-                                  : () => _hacer(
-                                        _conCredenciales(_nube.crearCuenta),
-                                        exito:
-                                            'Cuenta creada. Tus datos se guardan en la nube',
-                                      ),
-                              child: const Text('Crear cuenta'),
-                            ),
+                          OutlinedButton(
+                            onPressed: _ocupado
+                                ? null
+                                : () => _hacer(
+                                      _conCredenciales(_nube.crearCuenta),
+                                      exito:
+                                          'Cuenta creada. Tus datos se guardan en la nube',
+                                    ),
+                            child: const Text('Crear cuenta'),
                           ),
                         ],
                       ),
@@ -401,7 +398,8 @@ class _CuentaScreenState extends ConsumerState<CuentaScreen> {
           style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
           onPressed: _ocupado ? null : () => _confirmarEliminar(nube),
           icon: const Icon(Icons.delete_forever_rounded),
-          label: const Text('Eliminar mi cuenta y mis datos de la nube'),
+          label: const Text('Eliminar mi cuenta y mis datos de la nube',
+              textAlign: TextAlign.center),
         ),
         if (_ocupado) ...[
           const SizedBox(height: 16),
@@ -426,6 +424,7 @@ class _CuentaScreenState extends ConsumerState<CuentaScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('¿Cerrar sesión?'),
         content: const Text(
             'Tus datos se quedan en este teléfono y en la nube. Los cambios que '
@@ -448,6 +447,7 @@ class _CuentaScreenState extends ConsumerState<CuentaScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('¿Eliminar tu cuenta?'),
         content: Column(
           mainAxisSize: MainAxisSize.min,

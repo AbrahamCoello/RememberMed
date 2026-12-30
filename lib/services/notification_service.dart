@@ -99,6 +99,10 @@ class NotificationService {
   static const String accionPosponer = 'postpone';
   static const String accionOmitir = 'skip';
 
+  /// Android guarda los avisos programados con su aspecto y sus botones. Hay que
+  /// subir este número al cambiarlos, para que se reprogramen al actualizar.
+  static const int _versionAvisos = 2;
+
   /// Android admite como máximo 500 alarmas por app. Se deja margen.
   static const int maxAvisosProgramados = 400;
 
@@ -376,7 +380,7 @@ class NotificationService {
     for (final aviso in deseados) {
       final modo = _modoPara(aviso.tipo, exactas: exactas);
       // El modo va en el payload para reprogramar si cambia (permisos o versión)
-      final payload = '${aviso.payload}|${modo.name}';
+      final payload = '${aviso.payload}|${modo.name}|v$_versionAvisos';
       final actual = pendientesPorId[aviso.id];
       if (actual != null &&
           actual.payload == payload &&
@@ -435,10 +439,12 @@ class NotificationService {
     }
   }
 
+  // Textos cortos: Android reparte el ancho entre los tres botones y con letra
+  // grande recorta lo que no cabe
   static const List<AndroidNotificationAction> _accionesDosis = [
-    AndroidNotificationAction(accionTomada, '✓ Tomada'),
-    AndroidNotificationAction(accionPosponer, '⏱ Posponer 10 min'),
-    AndroidNotificationAction(accionOmitir, '✗ Omitir'),
+    AndroidNotificationAction(accionTomada, 'Tomada'),
+    AndroidNotificationAction(accionPosponer, 'Posponer'),
+    AndroidNotificationAction(accionOmitir, 'Omitir'),
   ];
 
   AndroidNotificationDetails _detallesAndroid(TipoAviso tipo) {

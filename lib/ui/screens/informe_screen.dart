@@ -9,6 +9,7 @@ import '../../providers/providers.dart';
 import '../../services/services.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animaciones.dart';
+import '../widgets/letra_grande.dart';
 import '../widgets/margen_sistema.dart';
 
 /// Informe del cumplimiento para el médico: resumen en pantalla y PDF para
@@ -99,7 +100,7 @@ class _InformeScreenState extends ConsumerState<InformeScreen> {
     final nombreArchivo = _nombreArchivo(perfil);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Informe para el médico')),
+      appBar: AppBar(title: const TextoAjustado('Informe para el médico')),
       body: FutureBuilder<DatosInforme>(
         future: _cargar(perfil),
         builder: (context, snapshot) {
@@ -113,14 +114,14 @@ class _InformeScreenState extends ConsumerState<InformeScreen> {
                   for (final p in perfiles)
                     ChoiceChip(
                       showCheckmark: false,
-                      avatar: Text(p.emoji),
+                      avatar: EmojiIcono(p.emoji),
                       label: Text(p.nombre),
                       selected: _perfilUuid == p.uuid,
                       onSelected: (_) => setState(() => _perfilUuid = p.uuid),
                     ),
                   ChoiceChip(
                     showCheckmark: false,
-                    avatar: const Text('👪'),
+                    avatar: const EmojiIcono('👪'),
                     label: const Text('Todos'),
                     selected: _perfilUuid == null,
                     onSelected: (_) => setState(() => _perfilUuid = null),
@@ -147,9 +148,11 @@ class _InformeScreenState extends ConsumerState<InformeScreen> {
               const SizedBox(height: 20),
               Row(
                 children: [
-                  Text('Tamaño de papel',
-                      style: Theme.of(context).textTheme.bodyMedium),
-                  const Spacer(),
+                  Expanded(
+                    child: Text('Tamaño de papel',
+                        style: Theme.of(context).textTheme.bodyMedium),
+                  ),
+                  const SizedBox(width: 8),
                   SegmentedButton<bool>(
                     showSelectedIcon: false,
                     segments: const [
@@ -162,8 +165,8 @@ class _InformeScreenState extends ConsumerState<InformeScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              SizedBox(
-                height: 54,
+              BotonAncho(
+                alto: 54,
                 child: Rebote(
                   child: FilledButton.icon(
                     onPressed: datos == null || _generando
@@ -181,8 +184,8 @@ class _InformeScreenState extends ConsumerState<InformeScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              SizedBox(
-                height: 50,
+              BotonAncho(
+                alto: 50,
                 child: OutlinedButton.icon(
                   onPressed: datos == null
                       ? null
@@ -325,27 +328,25 @@ class _Resumen extends StatelessWidget {
           ),
         ).animate().fadeIn(duration: 350.ms).slideY(begin: 0.08, end: 0),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            _Cifra(
-                valor: datos.aTiempo,
-                etiqueta: 'A tiempo',
-                color: AppColors.tomada),
-            _Cifra(
-                valor: datos.tarde,
-                etiqueta: 'Tarde',
-                color: AppColors.pospuesta),
-            _Cifra(
-                valor: datos.omitidas,
-                etiqueta: 'Omitidas',
-                color: AppColors.omitida),
-            _Cifra(
-              valor: datos.sinRegistrar,
-              etiqueta: 'Sin registrar',
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ],
-        ),
+        _Cifras([
+          _Cifra(
+              valor: datos.aTiempo,
+              etiqueta: 'A tiempo',
+              color: AppColors.tomada),
+          _Cifra(
+              valor: datos.tarde,
+              etiqueta: 'Tarde',
+              color: AppColors.pospuesta),
+          _Cifra(
+              valor: datos.omitidas,
+              etiqueta: 'Omitidas',
+              color: AppColors.omitida),
+          _Cifra(
+            valor: datos.sinRegistrar,
+            etiqueta: 'Sin registrar',
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ]),
         if (filas.isNotEmpty) ...[
           const SizedBox(height: 16),
           Card(
@@ -369,7 +370,7 @@ class _Resumen extends StatelessWidget {
                         Expanded(
                           child: Text(
                             '${f.medicamento.nombre} · ${f.medicamento.dosis}',
-                            maxLines: 1,
+                            maxLines: letraGrande(context) ? 3 : 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
@@ -408,6 +409,25 @@ class _Resumen extends StatelessWidget {
   }
 }
 
+/// Las cuatro cifras en una fila, o de dos en dos con letra grande
+class _Cifras extends StatelessWidget {
+  const _Cifras(this.cifras);
+
+  final List<_Cifra> cifras;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!letraGrande(context)) return Row(children: cifras);
+    return Column(
+      children: [
+        Row(children: cifras.sublist(0, 2)),
+        const SizedBox(height: 6),
+        Row(children: cifras.sublist(2)),
+      ],
+    );
+  }
+}
+
 class _Cifra extends StatelessWidget {
   const _Cifra(
       {required this.valor, required this.etiqueta, required this.color});
@@ -424,7 +444,7 @@ class _Cifra extends StatelessWidget {
     return Expanded(
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 3),
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(
           color: color.withValues(alpha: esOscuro ? 0.22 : 0.10),
           borderRadius: BorderRadius.circular(14),
@@ -439,7 +459,7 @@ class _Cifra extends StatelessWidget {
                 color: colorTexto,
               ),
             ),
-            Text(
+            TextoAjustado(
               etiqueta,
               style: TextStyle(
                   fontSize: 11, color: colorTexto, fontWeight: FontWeight.w600),

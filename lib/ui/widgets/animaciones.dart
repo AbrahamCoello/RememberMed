@@ -9,6 +9,32 @@ Duration duracionAnimacion(BuildContext context, Duration duracion) =>
         ? Duration.zero
         : duracion;
 
+/// Cambia de tamaño poco a poco con su contenido, o de golpe si el usuario
+/// desactivó las animaciones ([AnimatedSize] falla con duración cero)
+class TamanoAnimado extends StatelessWidget {
+  const TamanoAnimado({
+    super.key,
+    this.alignment = Alignment.center,
+    required this.child,
+  });
+
+  final AlignmentGeometry alignment;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final duracion =
+        duracionAnimacion(context, const Duration(milliseconds: 250));
+    if (duracion == Duration.zero) return child;
+    return AnimatedSize(
+      duration: duracion,
+      curve: Curves.easeOutCubic,
+      alignment: alignment,
+      child: child,
+    );
+  }
+}
+
 /// Tarjeta que se hunde un poco al tocarla y vibra levemente.
 ///
 /// [colorAcento] pinta una franja a la izquierda con el color del medicamento.
@@ -209,7 +235,12 @@ class AnilloProgresoAnimado extends StatelessWidget {
               ),
             ),
           ),
-          if (centro != null) centro!,
+          // El texto del centro se reduce si con letra grande no cabe
+          if (centro != null)
+            Padding(
+              padding: EdgeInsets.all(grosor + 2),
+              child: FittedBox(fit: BoxFit.scaleDown, child: centro),
+            ),
         ],
       ),
     );
@@ -259,7 +290,7 @@ class EstadoVacio extends StatelessWidget {
     }
 
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,

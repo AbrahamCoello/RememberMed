@@ -6,6 +6,7 @@ import '../../models/models.dart';
 import '../../providers/providers.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animaciones.dart';
+import '../widgets/letra_grande.dart';
 import '../widgets/perfiles.dart';
 
 /// Filtros de la lista de medicamentos
@@ -94,8 +95,8 @@ class _MedicationsListScreenState extends ConsumerState<MedicationsListScreen> {
                 ),
                 onChanged: (value) => setState(() => _busqueda = value),
               )
-            : Text(perfil == null || perfil.esPrincipal
-                ? 'Mis Medicamentos'
+            : TextoAjustado(perfil == null || perfil.esPrincipal
+                ? 'Medicamentos'
                 : 'De ${perfil.nombre}'),
         actions: [
           if (!_buscando) const BotonPerfil(),
@@ -200,6 +201,12 @@ class _MedicationCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final color = AppColors.deMedicamento(medicamento.color);
+    final grande = letraGrande(context);
+    final eliminado = Chip(
+      label: const Text('Eliminado'),
+      visualDensity: VisualDensity.compact,
+      labelStyle: theme.textTheme.labelSmall,
+    );
 
     return TarjetaAnimada(
       margin: const EdgeInsets.only(bottom: 12),
@@ -228,9 +235,9 @@ class _MedicationCard extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Center(
-                    child: Text(
+                    child: EmojiIcono(
                       medicamento.icono ?? medicamento.tipo.icono,
-                      style: const TextStyle(fontSize: 28),
+                      tamano: 28,
                     ),
                   ),
                 ),
@@ -271,24 +278,21 @@ class _MedicationCard extends ConsumerWidget {
                             child: Text(
                               medicamento.frecuencia.descripcion,
                               style: theme.textTheme.bodySmall,
-                              maxLines: 1,
+                              maxLines: grande ? 4 : 2,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
                       ),
+                      if (!medicamento.activo && grande) eliminado,
                     ],
                   ),
                 ),
 
-                if (!medicamento.activo)
+                if (!medicamento.activo && !grande)
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
-                    child: Chip(
-                      label: const Text('Eliminado'),
-                      visualDensity: VisualDensity.compact,
-                      labelStyle: theme.textTheme.labelSmall,
-                    ),
+                    child: eliminado,
                   ),
 
                 // Menú de acciones
@@ -356,8 +360,9 @@ class _MedicationCard extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 8,
                           children: [
                             Text(
                               'Stock',
@@ -476,6 +481,7 @@ class _MedicationCard extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Ajustar stock'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -486,7 +492,7 @@ class _MedicationCard extends ConsumerWidget {
               controller: controller,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                labelText: 'Cantidad actual',
+                labelText: 'Cantidad',
                 suffixText: 'unidades',
               ),
             ),
@@ -550,6 +556,7 @@ class _MedicationCard extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Eliminar medicamento'),
         content: Text(
           '¿Estás seguro de que quieres eliminar ${medicamento.nombre}?\n\n'

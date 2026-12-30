@@ -12,6 +12,7 @@ import '../../providers/providers.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animaciones.dart';
 import '../widgets/dose_card.dart';
+import '../widgets/letra_grande.dart';
 import '../widgets/perfiles.dart';
 
 /// Pantalla principal "Hoy" con lista de dosis y próxima dosis destacada
@@ -88,11 +89,13 @@ class HomeScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
                 child: Row(
                   children: [
-                    Text(
-                      'Dosis de hoy',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                    Flexible(
+                      child: Text(
+                        'Dosis de hoy',
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
                     ),
                     const SizedBox(width: 8),
                     if (listaHoy.isNotEmpty)
@@ -560,12 +563,14 @@ class _ProximaDosisCardState extends ConsumerState<_ProximaDosisCard> {
                   children: [
                     reloj,
                     const SizedBox(width: 8),
-                    Text(
-                      'PRÓXIMA DOSIS',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.4,
+                    Flexible(
+                      child: Text(
+                        'PRÓXIMA DOSIS',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.4,
+                        ),
                       ),
                     ),
                   ],
@@ -581,9 +586,9 @@ class _ProximaDosisCardState extends ConsumerState<_ProximaDosisCard> {
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Center(
-                        child: Text(
+                        child: EmojiIcono(
                           medicamento.icono ?? medicamento.tipo.icono,
-                          style: const TextStyle(fontSize: 32),
+                          tamano: 32,
                         ),
                       ),
                     ),
@@ -614,60 +619,54 @@ class _ProximaDosisCardState extends ConsumerState<_ProximaDosisCard> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                tiempoTexto,
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              DateFormat('HH:mm')
-                                  .format(dosis.fechaHoraProgramada),
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                _TiempoYBoton(
+                  tiempo: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    if (minutos <= 60) ...[
-                      const SizedBox(width: 10),
-                      Rebote(
-                        child: FilledButton.icon(
-                          onPressed: _guardando ? null : _marcarTomada,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: AppColors.marcaFuerte,
-                            iconColor: AppColors.marcaFuerte,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 14),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            tiempoTexto,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                          icon: const Icon(Icons.check_rounded),
-                          label: const Text('Tomada'),
                         ),
-                      )
+                        Text(
+                          DateFormat('HH:mm').format(dosis.fechaHoraProgramada),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  boton: minutos > 60
+                      ? null
+                      : Rebote(
+                          child: FilledButton.icon(
+                            onPressed: _guardando ? null : _marcarTomada,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: AppColors.marcaFuerte,
+                              iconColor: AppColors.marcaFuerte,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 14),
+                            ),
+                            icon: const Icon(Icons.check_rounded),
+                            label: const Text('Tomada'),
+                          ),
+                        )
                           .animate()
                           .fadeIn(duration: 300.ms)
                           .scaleXY(begin: 0.8, end: 1),
-                    ],
-                  ],
                 ),
               ],
             ),
@@ -685,6 +684,33 @@ class _ProximaDosisCardState extends ConsumerState<_ProximaDosisCard> {
           duration: 1400.ms, color: Colors.white.withValues(alpha: 0.25));
     }
     return tarjeta;
+  }
+}
+
+/// La hora con el botón "Tomada" al lado, o debajo con letra grande
+class _TiempoYBoton extends StatelessWidget {
+  const _TiempoYBoton({required this.tiempo, this.boton});
+
+  final Widget tiempo;
+  final Widget? boton;
+
+  @override
+  Widget build(BuildContext context) {
+    if (letraGrande(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          tiempo,
+          if (boton != null) ...[const SizedBox(height: 10), boton!],
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: tiempo),
+        if (boton != null) ...[const SizedBox(width: 10), boton!],
+      ],
+    );
   }
 }
 
@@ -751,7 +777,7 @@ class _TileResumen extends StatelessWidget {
               color: colorTexto,
             ),
           ),
-          Text(
+          TextoAjustado(
             etiqueta,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorTexto,

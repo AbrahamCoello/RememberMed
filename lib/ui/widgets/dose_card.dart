@@ -7,6 +7,7 @@ import '../../models/models.dart';
 import '../../providers/providers.dart';
 import '../theme/app_colors.dart';
 import 'animaciones.dart';
+import 'letra_grande.dart';
 import 'perfiles.dart';
 
 /// Widget para mostrar una tarjeta de dosis
@@ -53,6 +54,18 @@ class DoseCard extends ConsumerWidget {
           .fade(begin: 1, end: 0.35, duration: 900.ms);
     }
 
+    // Estado de la dosis: cambia con una animación al marcarla
+    final estado = AnimatedSwitcher(
+      duration: duracionAnimacion(context, const Duration(milliseconds: 350)),
+      transitionBuilder: (child, animation) => ScaleTransition(
+        scale: CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
+        child: FadeTransition(opacity: animation, child: child),
+      ),
+      child: _EstadoChip(key: ValueKey(dosis.estado), estado: dosis.estado),
+    );
+    // Con letra grande el estado va debajo, para dejar sitio al nombre
+    final grande = letraGrande(context);
+
     final tarjeta = AnimatedOpacity(
       opacity: _resuelta ? 0.72 : 1,
       duration: duracionAnimacion(context, const Duration(milliseconds: 300)),
@@ -74,7 +87,7 @@ class DoseCard extends ConsumerWidget {
                   children: [
                     Text(
                       medicamento.nombre,
-                      maxLines: 1,
+                      maxLines: grande ? 3 : 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -86,7 +99,7 @@ class DoseCard extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       medicamento.dosis,
-                      maxLines: 1,
+                      maxLines: grande ? 2 : 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
@@ -116,23 +129,11 @@ class DoseCard extends ConsumerWidget {
                         if (perfil != null) EtiquetaPerfil(perfil: perfil!),
                       ],
                     ),
+                    if (grande) ...[const SizedBox(height: 8), estado],
                   ],
                 ),
               ),
-
-              const SizedBox(width: 8),
-              // Estado de la dosis: cambia con una animación al marcarla
-              AnimatedSwitcher(
-                duration: duracionAnimacion(
-                    context, const Duration(milliseconds: 350)),
-                transitionBuilder: (child, animation) => ScaleTransition(
-                  scale: CurvedAnimation(
-                      parent: animation, curve: Curves.easeOutBack),
-                  child: FadeTransition(opacity: animation, child: child),
-                ),
-                child: _EstadoChip(
-                    key: ValueKey(dosis.estado), estado: dosis.estado),
-              ),
+              if (!grande) ...[const SizedBox(width: 8), estado],
             ],
           ),
         ),
@@ -196,10 +197,11 @@ class DoseCard extends ConsumerWidget {
 
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       builder: (sheetContext) {
         final theme = Theme.of(sheetContext);
         return SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -246,37 +248,32 @@ class DoseCard extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Row(
+                FilaOColumna(
                   children: [
-                    Expanded(
-                      child: _BotonAccion(
+                    _BotonAccion(
+                      icono: Icons.snooze_rounded,
+                      texto: 'Posponer 10 min',
+                      color: AppColors.pospuesta,
+                      onPressed: () => _ejecutar(
+                        sheetContext,
+                        ref,
+                        (notifier) => notifier.posponerDosis(dosis.uuid),
+                        mensaje: 'Te lo recordaremos en 10 minutos',
                         icono: Icons.snooze_rounded,
-                        texto: 'Posponer 10 min',
                         color: AppColors.pospuesta,
-                        onPressed: () => _ejecutar(
-                          sheetContext,
-                          ref,
-                          (notifier) => notifier.posponerDosis(dosis.uuid),
-                          mensaje: 'Te lo recordaremos en 10 minutos',
-                          icono: Icons.snooze_rounded,
-                          color: AppColors.pospuesta,
-                        ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _BotonAccion(
+                    _BotonAccion(
+                      icono: Icons.cancel_rounded,
+                      texto: 'Omitir',
+                      color: AppColors.omitida,
+                      onPressed: () => _ejecutar(
+                        sheetContext,
+                        ref,
+                        (notifier) => notifier.marcarComoOmitida(dosis.uuid),
+                        mensaje: 'Dosis omitida',
                         icono: Icons.cancel_rounded,
-                        texto: 'Omitir',
                         color: AppColors.omitida,
-                        onPressed: () => _ejecutar(
-                          sheetContext,
-                          ref,
-                          (notifier) => notifier.marcarComoOmitida(dosis.uuid),
-                          mensaje: 'Dosis omitida',
-                          icono: Icons.cancel_rounded,
-                          color: AppColors.omitida,
-                        ),
                       ),
                     ),
                   ],
@@ -317,9 +314,9 @@ class _IconoMedicamento extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       child: Center(
-        child: Text(
+        child: EmojiIcono(
           medicamento.icono ?? medicamento.tipo.icono,
-          style: const TextStyle(fontSize: 26),
+          tamano: 26,
         ),
       ),
     );
@@ -385,8 +382,8 @@ class _BotonAccion extends StatelessWidget {
         ? Colors.white
         : (esOscuro ? Color.lerp(color, Colors.white, 0.45)! : color);
     return Rebote(
-      child: SizedBox(
-        height: 54,
+      child: BotonAncho(
+        alto: 54,
         child: FilledButton.icon(
           onPressed: onPressed,
           style: FilledButton.styleFrom(
@@ -395,12 +392,12 @@ class _BotonAccion extends StatelessWidget {
                 : color.withValues(alpha: esOscuro ? 0.25 : 0.12),
             foregroundColor: colorTexto,
             iconColor: colorTexto,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           ),
           icon: Icon(icono),
-          label: Text(texto, maxLines: 1, overflow: TextOverflow.ellipsis),
+          label: Text(texto, textAlign: TextAlign.center),
         ),
       ),
     );

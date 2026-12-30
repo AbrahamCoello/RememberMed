@@ -8,6 +8,7 @@ import '../../services/services.dart';
 import '../../providers/providers.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animaciones.dart';
+import '../widgets/letra_grande.dart';
 import '../widgets/margen_sistema.dart';
 import '../widgets/perfiles.dart';
 
@@ -70,16 +71,16 @@ class PerfilesScreen extends ConsumerWidget {
               margin: const EdgeInsets.only(bottom: 10),
               colorAcento: AppColors.deMedicamento(p.color),
               onTap: () => mostrarEditorPerfil(context, perfil: p),
-              child: ListTile(
-                contentPadding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                leading: AvatarPerfil(perfil: p, tamano: 48),
-                title: Text(
+              child: FilaConBoton(
+                relleno: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                icono: AvatarPerfil(perfil: p, tamano: 48),
+                titulo: Text(
                   p.nombre,
                   style: const TextStyle(
                       fontWeight: FontWeight.w700, fontSize: 17),
                 ),
-                subtitle: Text(_resumen(p, medicamentos, nube.uid)),
-                trailing: Row(
+                subtitulo: Text(_resumen(p, medicamentos, nube.uid)),
+                boton: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (nube.conectado)
@@ -176,6 +177,7 @@ class PerfilesScreen extends ConsumerWidget {
     final enviar = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Unirme con un código'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -230,6 +232,7 @@ class PerfilesScreen extends ConsumerWidget {
     final confirmado = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(_esAjeno(ref, p)
             ? '¿Dejar de ver a ${p.nombre}?'
             : '¿Eliminar a ${p.nombre}?'),
@@ -353,7 +356,7 @@ class _HojaCompartirState extends ConsumerState<_HojaCompartir> {
     final theme = Theme.of(context);
     final p = widget.perfil;
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -391,18 +394,23 @@ class _HojaCompartirState extends ConsumerState<_HojaCompartir> {
                     onPressed: _generar, child: const Text('Reintentar')),
               ] else if (_codigo != null) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primary.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  child: SelectableText(
-                    _codigo!,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.displaySmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 8,
-                      color: theme.colorScheme.primary,
+                  // El código entero en una línea aunque la letra sea grande
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SelectableText(
+                      _codigo!,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 8,
+                        color: theme.colorScheme.primary,
+                      ),
                     ),
                   ),
                 ).animate().scale(duration: 350.ms, curve: Curves.easeOutBack),
@@ -411,12 +419,13 @@ class _HojaCompartirState extends ConsumerState<_HojaCompartir> {
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall),
                 const SizedBox(height: 16),
-                SizedBox(
-                  height: 52,
+                BotonAncho(
+                  alto: 52,
                   child: FilledButton.icon(
                     onPressed: () => DeviceService().compartirTexto(_mensaje),
                     icon: const Icon(Icons.share_rounded),
-                    label: const Text('Enviar por WhatsApp u otra app'),
+                    label: const Text('Enviar por WhatsApp u otra app',
+                        textAlign: TextAlign.center),
                   ),
                 ),
                 const SizedBox(height: 8),

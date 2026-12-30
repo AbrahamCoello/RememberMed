@@ -8,6 +8,8 @@ import '../../providers/providers.dart';
 import '../../services/services.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animaciones.dart';
+import '../widgets/letra_grande.dart';
+import '../widgets/margen_sistema.dart';
 import '../widgets/perfiles.dart';
 import '../widgets/vista_widget.dart';
 
@@ -60,9 +62,16 @@ class _BienvenidaScreenState extends ConsumerState<BienvenidaScreen>
 
   void _ir(int pagina) {
     FocusScope.of(context).unfocus();
+    final duracion =
+        duracionAnimacion(context, const Duration(milliseconds: 400));
+    // Sin animaciones hay que saltar: con duración cero la página no se mueve
+    if (duracion == Duration.zero) {
+      _paginas.jumpToPage(pagina);
+      return;
+    }
     _paginas.animateToPage(
       pagina,
-      duration: duracionAnimacion(context, const Duration(milliseconds: 400)),
+      duration: duracion,
       curve: Curves.easeOutCubic,
     );
   }
@@ -106,9 +115,11 @@ class _BienvenidaScreenState extends ConsumerState<BienvenidaScreen>
     final theme = Theme.of(context);
     final ultima = _pagina == _total - 1;
     // Sin barra superior: iconos del sistema oscuros sobre el fondo claro
-    final estiloSistema = theme.brightness == Brightness.dark
-        ? SystemUiOverlayStyle.light
-        : SystemUiOverlayStyle.dark;
+    final oscuro = theme.brightness == Brightness.dark;
+    final estiloSistema = ColorBarraSistema.estilo(theme).copyWith(
+      statusBarBrightness: theme.brightness,
+      statusBarIconBrightness: oscuro ? Brightness.light : Brightness.dark,
+    );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: estiloSistema,
@@ -128,8 +139,8 @@ class _BienvenidaScreenState extends ConsumerState<BienvenidaScreen>
             child: Column(
               children: [
                 // Saltar
-                SizedBox(
-                  height: 48,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: AnimatedOpacity(
@@ -177,8 +188,8 @@ class _BienvenidaScreenState extends ConsumerState<BienvenidaScreen>
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                   child: Row(
                     children: [
-                      SizedBox(
-                        width: 96,
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minWidth: 96),
                         child: AnimatedOpacity(
                           opacity: _pagina == 0 || ultima ? 0 : 1,
                           duration: duracionAnimacion(
@@ -192,30 +203,33 @@ class _BienvenidaScreenState extends ConsumerState<BienvenidaScreen>
                         ),
                       ),
                       Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            for (var i = 0; i < _total; i++)
-                              AnimatedContainer(
-                                duration: duracionAnimacion(
-                                    context, const Duration(milliseconds: 250)),
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 3),
-                                width: i == _pagina ? 22 : 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: i == _pagina
-                                      ? theme.colorScheme.primary
-                                      : theme.colorScheme.primary
-                                          .withValues(alpha: 0.25),
-                                  borderRadius: BorderRadius.circular(4),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (var i = 0; i < _total; i++)
+                                AnimatedContainer(
+                                  duration: duracionAnimacion(context,
+                                      const Duration(milliseconds: 250)),
+                                  margin:
+                                      const EdgeInsets.symmetric(horizontal: 3),
+                                  width: i == _pagina ? 22 : 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: i == _pagina
+                                        ? theme.colorScheme.primary
+                                        : theme.colorScheme.primary
+                                            .withValues(alpha: 0.25),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                      SizedBox(
-                        width: 96,
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minWidth: 96),
                         child: AnimatedOpacity(
                           opacity: ultima ? 0 : 1,
                           duration: duracionAnimacion(
@@ -318,7 +332,7 @@ class _Ilustracion extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: emoji != null
-          ? Text(emoji!, style: const TextStyle(fontSize: 72))
+          ? EmojiIcono(emoji!, tamano: 72)
           : Icon(icono, size: 72, color: theme.colorScheme.primary),
     );
     if (MediaQuery.maybeDisableAnimationsOf(context) != true) {
@@ -540,8 +554,8 @@ class _Permiso extends StatelessWidget {
             : AppColors.pospuesta;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        leading: Icon(
+      child: FilaConBoton(
+        icono: Icon(
           ok
               ? Icons.check_circle_rounded
               : pendienteSinError
@@ -551,10 +565,10 @@ class _Permiso extends StatelessWidget {
         )
             .animate(key: ValueKey(ok))
             .scale(duration: 300.ms, curve: Curves.easeOutBack),
-        title:
+        titulo:
             Text(titulo, style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: Text(detalle),
-        trailing: ok
+        subtitulo: Text(detalle),
+        boton: ok
             ? null
             : FilledButton.tonal(
                 onPressed: () => onAccion(),
@@ -588,7 +602,8 @@ class _PaginaWidget extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: () => onAnadir(),
               icon: const Icon(Icons.add_to_home_screen_rounded),
-              label: const Text('Añadir a la pantalla de inicio'),
+              label: const Text('Añadir a la pantalla de inicio',
+                  textAlign: TextAlign.center),
             ),
           )
         else
@@ -632,21 +647,20 @@ class _PaginaListo extends StatelessWidget {
       titulo: nombre.isEmpty ? '¡Todo listo!' : '¡Todo listo, $nombre!',
       texto: 'Agrega tu primer medicamento y te avisaremos a su hora.',
       children: [
-        SizedBox(
-          width: double.infinity,
-          height: 54,
+        BotonAncho(
+          alto: 54,
           child: Rebote(
             child: FilledButton.icon(
               onPressed: terminando ? null : onAgregar,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Agregar mi primer medicamento'),
+              label: const Text('Agregar mi primer medicamento',
+                  textAlign: TextAlign.center),
             ),
           ),
         ),
         const SizedBox(height: 10),
-        SizedBox(
-          width: double.infinity,
-          height: 50,
+        BotonAncho(
+          alto: 50,
           child: OutlinedButton(
             onPressed: terminando ? null : onInicio,
             child: const Text('Ir al inicio'),
@@ -657,7 +671,8 @@ class _PaginaListo extends StatelessWidget {
           TextButton.icon(
             onPressed: terminando ? null : onRecuperar,
             icon: const Icon(Icons.cloud_download_rounded),
-            label: const Text('¿Ya usabas RecuerdaMed? Recupera tus datos'),
+            label: const Text('¿Ya usabas RecuerdaMed? Recupera tus datos',
+                textAlign: TextAlign.center),
           ),
         ],
       ],

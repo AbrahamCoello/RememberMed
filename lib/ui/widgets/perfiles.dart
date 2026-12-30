@@ -8,6 +8,7 @@ import '../../providers/providers.dart';
 import '../../services/services.dart';
 import '../theme/app_colors.dart';
 import 'animaciones.dart';
+import 'letra_grande.dart';
 
 /// Emoji de la persona sobre un círculo de su color
 class AvatarPerfil extends StatelessWidget {
@@ -38,10 +39,7 @@ class AvatarPerfil extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.5), width: 1.5),
       ),
       alignment: Alignment.center,
-      child: Text(
-        perfil?.emoji ?? '👪',
-        style: TextStyle(fontSize: tamano * 0.5),
-      ),
+      child: EmojiIcono(perfil?.emoji ?? '👪', tamano: tamano * 0.5),
     );
   }
 }
@@ -64,7 +62,7 @@ class EtiquetaPerfil extends StatelessWidget {
       ),
       child: Text(
         '${perfil.emoji} ${perfil.nombre}',
-        maxLines: 1,
+        maxLines: letraGrande(context) ? 2 : 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: 12,
@@ -172,80 +170,79 @@ class _SelectorPerfil extends ConsumerWidget {
         ),
     ];
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              '¿De quién quieres ver los medicamentos?',
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
+    // Con letra grande no cabe todo a la vez: se desliza la hoja entera
+    final grande = letraGrande(context);
+    final opcionesAnimadas = opciones
+        .animate(interval: 40.ms)
+        .fadeIn(duration: 250.ms)
+        .slideX(begin: 0.08, end: 0);
+    final contenido = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '¿De quién quieres ver los medicamentos?',
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Lleva también los medicamentos de tu familia: cada aviso dirá de quién es.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(height: 4),
-            Text(
-              'Lleva también los medicamentos de tu familia: cada aviso dirá de quién es.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 12),
+          ),
+          const SizedBox(height: 12),
+          if (grande)
+            ...opcionesAnimadas
+          else
             Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: opciones
-                    .animate(interval: 40.ms)
-                    .fadeIn(duration: 250.ms)
-                    .slideX(begin: 0.08, end: 0),
+              child: ListView(shrinkWrap: true, children: opcionesAnimadas),
+            ),
+          const SizedBox(height: 12),
+          FilaOColumna(
+            children: [
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.pop(context);
+                  context.push('/perfiles');
+                },
+                icon: const Icon(Icons.manage_accounts_rounded),
+                label: const Text('Administrar'),
+              ),
+              FilledButton.icon(
+                onPressed: () async {
+                  final nuevo = await mostrarEditorPerfil(context);
+                  if (nuevo != null) await elegir(nuevo.uuid);
+                },
+                icon: const Icon(Icons.person_add_alt_1_rounded),
+                label: const Text('Añadir'),
+              ),
+            ],
+          ),
+          if (ref.watch(nubeProvider).disponible)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: TextButton.icon(
+                onPressed: () {
+                  Navigator.pop(context);
+                  context.push('/cuenta');
+                },
+                icon: Icon(ref.watch(nubeProvider).conectado
+                    ? Icons.cloud_done_rounded
+                    : Icons.cloud_upload_rounded),
+                label: Text(ref.watch(nubeProvider).conectado
+                    ? 'Guardado en la nube · ${ref.watch(nubeProvider).usuario?.email ?? ''}'
+                    : 'Guardar mis datos en la nube'),
               ),
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      context.push('/perfiles');
-                    },
-                    icon: const Icon(Icons.manage_accounts_rounded),
-                    label: const Text('Administrar'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () async {
-                      final nuevo = await mostrarEditorPerfil(context);
-                      if (nuevo != null) await elegir(nuevo.uuid);
-                    },
-                    icon: const Icon(Icons.person_add_alt_1_rounded),
-                    label: const Text('Añadir'),
-                  ),
-                ),
-              ],
-            ),
-            if (ref.watch(nubeProvider).disponible)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: TextButton.icon(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    context.push('/cuenta');
-                  },
-                  icon: Icon(ref.watch(nubeProvider).conectado
-                      ? Icons.cloud_done_rounded
-                      : Icons.cloud_upload_rounded),
-                  label: Text(ref.watch(nubeProvider).conectado
-                      ? 'Guardado en la nube · ${ref.watch(nubeProvider).usuario?.email ?? ''}'
-                      : 'Guardar mis datos en la nube'),
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
+    );
+    return SafeArea(
+      child: grande ? SingleChildScrollView(child: contenido) : contenido,
     );
   }
 }
@@ -474,8 +471,8 @@ class _EditorPerfilState extends ConsumerState<_EditorPerfil> {
               ],
             ),
             const SizedBox(height: 24),
-            SizedBox(
-              height: 52,
+            BotonAncho(
+              alto: 52,
               child: FilledButton.icon(
                 onPressed:
                     _nombre.text.trim().isEmpty || _guardando ? null : _guardar,
@@ -530,7 +527,7 @@ class SelectorEmoji extends StatelessWidget {
                   width: 2,
                 ),
               ),
-              child: Text(e, style: const TextStyle(fontSize: 24)),
+              child: EmojiIcono(e, tamano: 24),
             ),
           ),
       ],

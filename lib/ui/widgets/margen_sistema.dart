@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Suma a [base] lo que ocupa la barra de navegación del sistema.
 ///
@@ -12,5 +13,31 @@ EdgeInsets margenConBarraSistema(BuildContext context, EdgeInsets base) {
         left: barras.left,
         right: barras.right,
         bottom: barras.bottom,
+      );
+}
+
+/// Pinta la barra de botones del sistema con el color de la app.
+///
+/// Sin esto Android la deja oscura también en modo claro, con los botones
+/// oscuros encima, y casi no se ven.
+class ColorBarraSistema extends StatelessWidget {
+  const ColorBarraSistema({super.key, required this.child});
+
+  final Widget child;
+
+  /// Colores de la barra de botones para [tema]
+  static SystemUiOverlayStyle estilo(ThemeData tema) => SystemUiOverlayStyle(
+        systemNavigationBarColor: tema.colorScheme.surface,
+        systemNavigationBarIconBrightness: tema.brightness == Brightness.light
+            ? Brightness.dark
+            : Brightness.light,
+        // Android 15 ignora el color: así pone su propio fondo tras los botones
+        systemNavigationBarContrastEnforced: true,
+      );
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: estilo(Theme.of(context)),
+        child: child,
       );
 }

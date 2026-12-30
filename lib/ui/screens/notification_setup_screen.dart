@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/providers.dart';
 import '../../services/services.dart';
 import '../theme/app_colors.dart';
+import '../widgets/letra_grande.dart';
 import '../widgets/margen_sistema.dart';
 
 /// Pantalla que revisa y corrige lo que el teléfono necesita para que los
@@ -112,7 +113,7 @@ class _NotificationSetupScreenState
                   _EstadoTile(
                     ok: d.sinOptimizacionBateria,
                     titulo: 'Sin restricciones de batería',
-                    accion: 'Quitar restricción',
+                    accion: 'Quitar',
                     onAccion: _dispositivo.pedirSinOptimizacionBateria,
                   ),
                   ListTile(
@@ -182,13 +183,13 @@ class _NotificationSetupScreenState
               _Seccion(
                 titulo: 'Widget de pantalla de inicio',
                 children: [
-                  ListTile(
-                    leading: Icon(Icons.widgets_rounded,
+                  FilaConBoton(
+                    icono: Icon(Icons.widgets_rounded,
                         color: theme.colorScheme.primary),
-                    title: const Text('Próxima dosis siempre a la vista'),
-                    subtitle: const Text(
+                    titulo: const Text('Próxima dosis siempre a la vista'),
+                    subtitulo: const Text(
                         'Muestra qué toca y a qué hora sin abrir la app.'),
-                    trailing: FilledButton.tonal(
+                    boton: FilledButton.tonal(
                       onPressed: _anadirWidget,
                       child: const Text('Añadir'),
                     ),
@@ -199,21 +200,21 @@ class _NotificationSetupScreenState
               _Seccion(
                 titulo: 'Comprobar',
                 children: [
-                  ListTile(
-                    leading: const Icon(Icons.timer_outlined),
-                    title: const Text('Probar con la app cerrada'),
-                    subtitle: const Text(
+                  FilaConBoton(
+                    icono: const Icon(Icons.timer_outlined),
+                    titulo: const Text('Probar con la app cerrada'),
+                    subtitulo: const Text(
                         'Programa un aviso para dentro de 2 minutos. Sal de la app y espera.'),
-                    trailing: FilledButton(
+                    boton: FilledButton(
                       onPressed: () => _probar(120),
                       child: const Text('Probar'),
                     ),
                   ),
-                  ListTile(
-                    leading: const Icon(Icons.notifications_active_outlined),
-                    title: const Text('Prueba rápida'),
-                    subtitle: const Text('Aviso en 30 segundos'),
-                    trailing: OutlinedButton(
+                  FilaConBoton(
+                    icono: const Icon(Icons.notifications_active_outlined),
+                    titulo: const Text('Prueba rápida'),
+                    subtitulo: const Text('Aviso en 30 segundos'),
+                    boton: OutlinedButton(
                       onPressed: () => _probar(30),
                       child: const Text('Probar'),
                     ),
@@ -279,16 +280,16 @@ class _EstadoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(
+    return FilaConBoton(
+      icono: Icon(
         ok ? Icons.check_circle_rounded : Icons.error_rounded,
         color: ok ? AppColors.tomada : Theme.of(context).colorScheme.error,
       )
           .animate(key: ValueKey(ok))
           .scale(duration: 350.ms, curve: Curves.easeOutBack),
-      title: Text(titulo),
-      subtitle: ok ? null : const Text('Falta: los avisos pueden no llegar'),
-      trailing: ok
+      titulo: Text(titulo),
+      subtitulo: ok ? null : const Text('Falta: los avisos pueden no llegar'),
+      boton: ok
           ? null
           : FilledButton.tonal(onPressed: onAccion, child: Text(accion)),
     );
@@ -312,18 +313,18 @@ class _PasoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: CircleAvatar(
+    return FilaConBoton(
+      icono: CircleAvatar(
         radius: 14,
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         child: Text('$numero',
             style: const TextStyle(fontWeight: FontWeight.w700)),
       ),
-      title: Text(titulo),
-      subtitle: Text(detalle),
-      isThreeLine: true,
-      trailing: accion == null
+      titulo: Text(titulo),
+      subtitulo: Text(detalle),
+      tresLineas: true,
+      boton: accion == null
           ? null
           : FilledButton.tonal(onPressed: onAccion, child: Text(accion!)),
     );

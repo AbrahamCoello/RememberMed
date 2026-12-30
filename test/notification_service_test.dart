@@ -1,7 +1,10 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recuerdamed/models/models.dart';
 import 'package:recuerdamed/providers/estadisticas_provider.dart';
 import 'package:recuerdamed/services/notification_service.dart';
+import 'package:timezone/data/latest.dart' as tz;
 
 void main() {
   final medicamento = Medicamento.nuevo(
@@ -75,6 +78,67 @@ void main() {
 
       expect(NotificationService.payloadDosis(TipoAviso.principal, dosis),
           isNot(antes));
+    });
+  });
+
+  group('Avisos ya programados al actualizar la app', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const canal = MethodChannel('dexterous.com/flutter/local_notifications');
+    final mensajero =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final aviso = AvisoProgramado(
+      id: 800,
+      tipo: TipoAviso.principal,
+      fecha: DateTime.now().add(const Duration(days: 1)),
+      titulo: 'Hora de tu medicamento',
+      cuerpo: 'Ibuprofeno - 400mg',
+      payload: 'principal|dosis-1|1',
+    );
+
+    // Android guarda cada aviso con sus botones hasta que suena
+    late Map<int, Map<String, Object?>> guardados;
+    late int programados;
+
+    setUp(() {
+      tz.initializeTimeZones();
+      AndroidFlutterLocalNotificationsPlugin.registerWith();
+      guardados = {};
+      programados = 0;
+      mensajero.setMockMethodCallHandler(canal, (llamada) async {
+        switch (llamada.method) {
+          case 'pendingNotificationRequests':
+            return guardados.values.toList();
+          case 'canScheduleExactNotifications':
+            return true;
+          case 'zonedSchedule':
+            final a = llamada.arguments as Map;
+            programados++;
+            guardados[a['id'] as int] = {
+              for (final k in ['id', 'title', 'body', 'payload']) k: a[k],
+            };
+        }
+        return null;
+      });
+    });
+    tearDown(() => mensajero.setMockMethodCallHandler(canal, null));
+
+    test('los de una versión anterior se reprograman una sola vez', () async {
+      guardados[800] = {
+        'id': 800,
+        'title': aviso.titulo,
+        'body': aviso.cuerpo,
+        'payload': '${aviso.payload}|alarmClock',
+      };
+      await NotificationService().sincronizarAvisos([aviso]);
+      expect(programados, 1);
+
+      await NotificationService().sincronizarAvisos([aviso]);
+      expect(programados, 1);
+      expect(
+        NotificationService.uuidDosisDePayload(
+            guardados[800]!['payload'] as String),
+        'dosis-1',
+      );
     });
   });
 

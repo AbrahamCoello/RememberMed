@@ -8,6 +8,7 @@ import 'models/models.dart';
 import 'providers/providers.dart';
 import 'router/app_router.dart';
 import 'ui/theme/app_theme.dart';
+import 'ui/widgets/margen_sistema.dart';
 import 'services/services.dart';
 
 void main() async {
@@ -137,6 +138,7 @@ class _RecuerdaMedAppState extends ConsumerState<RecuerdaMedApp>
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system,
       routerConfig: AppRouter.router,
+      builder: (context, child) => ColorBarraSistema(child: child!),
       locale: const Locale('es', 'ES'),
       supportedLocales: const [Locale('es', 'ES')],
       localizationsDelegates: const [

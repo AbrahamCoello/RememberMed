@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recuerdamed/providers/providers.dart';
 import 'package:recuerdamed/services/services.dart';
+import 'package:recuerdamed/ui/screens/bienvenida_screen.dart';
 import 'package:recuerdamed/ui/screens/notification_setup_screen.dart';
+import 'package:recuerdamed/ui/theme/app_theme.dart';
+import 'package:recuerdamed/ui/widgets/margen_sistema.dart';
 
 void main() {
   // Android 15+: la app se dibuja debajo de la barra de botones (48 dp)
@@ -54,4 +58,33 @@ void main() {
       lessThanOrEqualTo(pantalla.height - barra),
     );
   });
+
+  final pantallas = <String, Widget>{
+    'con barra superior': Scaffold(appBar: AppBar(title: const Text('Hoy'))),
+    'de bienvenida': const BienvenidaScreen(),
+  };
+  for (final tema in [AppTheme.lightTheme, AppTheme.darkTheme]) {
+    final claro = tema.brightness == Brightness.light;
+    for (final MapEntry(key: nombre, value: pagina) in pantallas.entries) {
+      testWidgets(
+          'Los botones del sistema se ven en modo ${claro ? 'claro' : 'oscuro'}: '
+          'pantalla $nombre', (tester) async {
+        await tester.pumpWidget(ProviderScope(
+          child: MaterialApp(
+            theme: tema,
+            builder: (context, child) => ColorBarraSistema(child: child!),
+            home: pagina,
+          ),
+        ));
+        await tester.pump(const Duration(seconds: 2));
+
+        final estilo = SystemChrome.latestStyle!;
+        expect(estilo.systemNavigationBarColor, tema.colorScheme.surface);
+        expect(estilo.systemNavigationBarIconBrightness,
+            claro ? Brightness.dark : Brightness.light);
+        expect(estilo.statusBarIconBrightness,
+            claro ? Brightness.dark : Brightness.light);
+      });
+    }
+  }
 }
