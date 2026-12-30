@@ -1,0 +1,12 @@
+# Pantalla de arranque de RecuerdaMed. Regenerar con: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/splash/splash_logo.png
+  # Android 12+ solo muestra una imagen dentro de un círculo: el logo va reducido
+  # para que el nombre quepa entero
+  android_12:
+    image: assets/splash/splash_android12.png
+    color: "#FFFFFF"
+  android: true
+  ios: false
+  web: false

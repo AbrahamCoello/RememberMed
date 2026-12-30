@@ -1,0 +1,90 @@
+rules_version = '2';
+
+// Reglas de seguridad de RecuerdaMed.
+//
+// Cada persona (perfil) es un documento con la lista de cuentas que pueden
+// verla y editarla ("miembros"). Sus medicamentos y dosis cuelgan de él y solo
+// los ven esos miembros. Para entrar en un perfil ajeno hace falta un código de
+// invitación válido creado por un miembro.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    function rutaPerfil(p) {
+      return /databases/$(database)/documents/perfiles/$(p);
+    }
+
+    function esMiembro(p) {
+      return autenticado()
+        && exists(rutaPerfil(p))
+        && request.auth.uid in get(rutaPerfil(p)).data.miembros;
+    }
+
+    function esDueno(p) {
+      return autenticado()
+        && exists(rutaPerfil(p))
+        && get(rutaPerfil(p)).data.propietario == request.auth.uid;
+    }
+
+    function resuelta(estado) {
+      return estado in ['tomada', 'omitida'];
+    }
+
+    match /perfiles/{p} {
+      // Un documento que aún no existe se puede consultar (para crearlo)
+      allow read: if autenticado()
+        && (resource == null || request.auth.uid in resource.data.miembros);
+
+      allow create: if autenticado()
+        && request.resource.data.propietario == request.auth.uid
+        && request.resource.data.miembros == [request.auth.uid];
+
+      // Los miembros editan los datos; la lista de miembros solo la cambia el
+      // dueño, o un miembro para salirse, o alguien con una invitación válida
+      allow update: if autenticado() && (
+        (request.auth.uid in resource.data.miembros
+          && request.resource.data.propietario == resource.data.propietario
+          && (request.resource.data.miembros == resource.data.miembros
+              || resource.data.propietario == request.auth.uid
+              || request.resource.data.miembros.toSet()
+                   == resource.data.miembros.toSet().difference([request.auth.uid].toSet())))
+        || unirseConInvitacion(p));
+
+      allow delete: if autenticado() && resource.data.propietario == request.auth.uid;
+
+      function unirseConInvitacion(p) {
+        let invitacion = get(/databases/$(database)/documents/invitaciones/$(request.resource.data.invitacion)).data;
+        return invitacion.perfilUuid == p
+          && invitacion.expira > request.time
+          && request.resource.data.miembros.toSet()
+               == resource.data.miembros.toSet().union([request.auth.uid].toSet())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['miembros', 'invitacion']);
+      }
+
+      match /medicamentos/{m} {
+        allow read, create, update: if esMiembro(p);
+        allow delete: if esDueno(p);
+      }
+
+      match /dosis/{d} {
+        allow read, create: if esMiembro(p);
+        // Una dosis tomada u omitida no puede volver a pendiente
+        allow update: if esMiembro(p)
+          && !(resuelta(resource.data.get('estado', 'pendiente'))
+               && !resuelta(request.resource.data.get('estado', 'pendiente')));
+        allow delete: if esDueno(p);
+      }
+    }
+
+    match /invitaciones/{codigo} {
+      allow get: if autenticado();
+      allow create: if autenticado()
+        && request.resource.data.creador == request.auth.uid
+        && esMiembro(request.resource.data.perfilUuid);
+      allow delete: if autenticado() && resource.data.creador == request.auth.uid;
+    }
+  }
+}
